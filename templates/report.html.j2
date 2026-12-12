@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Review Report — {{ source_pdf }}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --critical: #dc2626;
+      --critical-bg: #fef2f2;
+      --high: #ea580c;
+      --high-bg: #fff7ed;
+      --medium: #ca8a04;
+      --medium-bg: #fefce8;
+      --low: #2563eb;
+      --low-bg: #eff6ff;
+      --auto: #047857;
+      --auto-bg: #ecfdf5;
+      --human: #6d28d9;
+      --human-bg: #f5f3ff;
+      --unsure: #b45309;
+      --unsure-bg: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 28px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .card-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .split-panels {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 960px) {
+      .split-panels { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+    @media (max-width: 640px) {
+      .decision-grid { grid-template-columns: 1fr; }
+    }
+    .decision-box {
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+    .decision-box.auto { background: var(--auto-bg); border-color: #a7f3d0; }
+    .decision-box.human { background: var(--human-bg); border-color: #ddd6fe; }
+    .decision-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .filters select, .filters input {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .filters input { flex: 1; min-width: 220px; }
+    .filters .count-label {
+      margin-left: auto;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    thead th {
+      text-align: left;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .sev-Critical { background: var(--critical-bg); color: var(--critical); border: 1px solid #fecaca; }
+    .sev-High { background: var(--high-bg); color: var(--high); border: 1px solid #fed7aa; }
+    .sev-Medium { background: var(--medium-bg); color: var(--medium); border: 1px solid #fef08a; }
+    .sev-Low { background: var(--low-bg); color: var(--low); border: 1px solid #bfdbfe; }
+    .mode-automated { background: var(--auto-bg); color: var(--auto); border: 1px solid #a7f3d0; }
+    .mode-human_review_required { background: var(--human-bg); color: var(--human); border: 1px solid #ddd6fe; }
+    .badge-unsure { background: var(--unsure-bg); color: var(--unsure); border: 1px solid #fde68a; margin-top: 4px; }
+    .risk-num {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .conf-bar-wrap {
+      width: 82px;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .conf-bar {
+      height: 100%;
+      background: #0284c7;
+      border-radius: 999px;
+    }
+    .evidence-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-top: 6px;
+      word-break: break-word;
+      max-width: 440px;
+    }
+    .crop-thumb {
+      max-width: 190px;
+      max-height: 145px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: zoom-in;
+      display: block;
+      background: #fff;
+    }
+    .crop-caption {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .meta-small {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .empty-state {
+      padding: 36px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .footer-meta {
+      margin-top: 22px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    /* Lightbox modal for inspecting cropped evidence images */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal img {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 8px;
+      background: #fff;
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Editor QA Review Report: {{ source_pdf }}</h1>
+      <div class="subtitle">
+        Generated {{ generated_at }} &bull; Ranked descending by Risk Score (<code>severity_weight &times; confidence</code>)
+      </div>
+    </div>
+    {% if metrics %}
+    <div class="pill-row">
+      <span class="pill">Runtime: {{ "%.2f"|format(metrics.runtime_seconds) }}s</span>
+      <span class="pill">Pages: {{ metrics.pages_processed }}/{{ metrics.pages_total }}</span>
+      <span class="pill">Tokens: {{ metrics.input_tokens + metrics.output_tokens }}</span>
+      <span class="pill">Est. Cost: ${{ "%.4f"|format(metrics.estimated_cost_usd) }}</span>
+    </div>
+    {% endif %}
+  </header>
+
+  <!-- Summary KPI Dashboard -->
+  <section class="grid-cards">
+    <div class="card">
+      <div class="card-label">Questions Extracted</div>
+      <div class="card-value">{{ total_questions }}</div>
+      <div class="card-sub">Questions-only (Task A)</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Flags</div>
+      <div class="card-value">{{ total_flags }}</div>
+      <div class="card-sub">
+        <span style="color:var(--critical);font-weight:700;">{{ severity_counts.Critical }} Crit</span> &bull;
+        <span style="color:var(--high);font-weight:700;">{{ severity_counts.High }} High</span> &bull;
+        <span style="color:var(--medium);font-weight:700;">{{ severity_counts.Medium }} Med</span> &bull;
+        <span style="color:var(--low);font-weight:700;">{{ severity_counts.Low }} Low</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Automated Checks</div>
+      <div class="card-value" style="color:var(--auto);">{{ automated_count }}</div>
+      <div class="card-sub">Deterministic high-certainty rules</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Human Review Needed</div>
+      <div class="card-value" style="color:var(--human);">{{ human_review_count }}</div>
+      <div class="card-sub">{{ unsure_count }} marked explicitly <strong>unsure</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-label">By Check Group</div>
+      <div class="card-sub" style="margin-top:8px;">
+        Completeness: <strong>{{ category_counts.completeness }}</strong><br/>
+        Text Quality: <strong>{{ category_counts.text_quality }}</strong><br/>
+        Image-Text: <strong>{{ category_counts.image_text_consistency }}</strong><br/>
+        Content Correctness: <strong>{{ category_counts.content_correctness }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Decision Boundary & Subject Routing Breakdown -->
+  <section class="split-panels">
+    <div class="panel">
+      <h2>Autonomous Checks vs. Human Editor Judgment</h2>
+      <div class="decision-grid">
+        <div class="decision-box auto">
+          <strong style="color:var(--auto);">Automated (100% Deterministic, Zero AI Guessing)</strong>
+          <ul>
+            <li><strong>Completeness:</strong> Chapter/block-scoped numbering gaps &amp; duplicate question numbers, option counts, empty stems, orphan crops, malformed option labels</li>
+            <li><strong>Content Correctness (Deterministic):</strong> Answer Key vs. Printed Explanation letter contradictions, exact case-sensitive duplicate printed options, malformed Match-the-Column codes (repeated left-column keys like <code>B-(II), B-(III)</code>), and full-content semantic duplicate questions (&ge; 0.96 cosine over <code>stripped_stem + tables + options</code>)</li>
+            <li><strong>Text &amp; Visual Integrity:</strong> Corrupted DNA/RNA letters (Biopython), OCR formula errors (ChemPy), damaged SI units (Pint), garbled Unicode, missing required figures, duplicate option crops</li>
+          </ul>
+        </div>
+        <div class="decision-box human">
+          <strong style="color:var(--human);">Human Review Required (SME Judgment — No AI Answer Guessing)</strong>
+          <ul>
+            <li><strong>Factual &amp; Biological Correctness:</strong> Intentionally routed to human subject-matter editors (<code>--skip-vlm-content-check</code> is enabled by default) to avoid AI overconfidence and hallucinated answer disputes</li>
+            <li><strong>Anomalous Printed Keys:</strong> Explicit <code>None</code> / <code>Bonus</code> / <code>Dropped</code> keys and multi-answer keys (e.g. <code>b,c</code>) flagged at <strong>High</strong> priority for editor resolution</li>
+            <li><strong>Interpretive &amp; Visual Checks:</strong> VLM diagram-label alignment, dropped special symbols / floral formulas, auto-recovered option labels (<code>.</code> &rarr; <code>C</code>), mid-sentence truncations, and near-duplicate questions (0.90–0.96)</li>
+            <li>Any ambiguous item is explicitly labeled <strong>UNSURE</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Subject-Aware Routing Breakdown (Stage 1)</h2>
+      <div class="meta-small">Primary subjects across {{ total_questions }} questions:</div>
+      <div class="pill-row">
+        {% for subj, cnt in primary_subject_counts.items() %}
+          <span class="pill">{{ subj }}: {{ cnt }}</span>
+        {% else %}
+          <span class="meta-small">No questions routed.</span>
+        {% endfor %}
+      </div>
+      <div class="meta-small" style="margin-top:12px;">All specialist routes triggered (incl. secondary subjects):</div>
+      <div class="pill-row">
+        {% for subj, cnt in all_subject_counts.items() %}
+          <span class="pill">{{ subj }} ({{ cnt }})</span>
+        {% endfor %}
+      </div>
+      {% if bio_subtopic_counts %}
+      <div class="meta-small" style="margin-top:12px;">Biology subtopics:</div>
+      <div class="pill-row">
+        {% for topic, cnt in bio_subtopic_counts.items() %}
+          <span class="pill">{{ topic.replace("_", " ") }}: {{ cnt }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Interactive Filters -->
+  <section class="filters">
+    <select id="filterSeverity">
+      <option value="">All Severities</option>
+      <option value="Critical">Critical</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <select id="filterCategory">
+      <option value="">All Categories</option>
+      <option value="completeness">Completeness</option>
+      <option value="text_quality">Text Quality</option>
+      <option value="image_text_consistency">Image-Text Consistency</option>
+      <option value="content_correctness">Content Correctness</option>
+    </select>
+    <select id="filterMode">
+      <option value="">All Decision Modes</option>
+      <option value="automated">Automated</option>
+      <option value="human_review_required">Human Review Required</option>
+    </select>
+    <input id="filterSearch" type="text" placeholder="Search question #, issue summary, checker, subject..." />
+    <span class="count-label" id="visibleCount">Showing {{ total_flags }} of {{ total_flags }} flags</span>
+  </section>
+
+  <!-- Risk-Ranked Verification Table -->
+  <section class="table-wrap">
+    {% if flags %}
+    <table id="flagsTable">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Risk / Severity</th>
+          <th>Question &amp; Page</th>
+          <th>Subjects &amp; Check</th>
+          <th>Issue &amp; Evidence</th>
+          <th>Evidence Crop</th>
+          <th>Recommended Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in flags %}
+        {% set f = item.flag %}
+        <tr
+          data-severity="{{ f.severity }}"
+          data-category="{{ f.category }}"
+          data-mode="{{ f.decision_mode }}"
+          data-search="{{ (f.question_number ~ ' ' ~ f.issue_summary ~ ' ' ~ f.evidence_text ~ ' ' ~ f.checker_name ~ ' ' ~ item.subjects_display)|lower }}"
+        >
+          <td><strong>#{{ f.rank }}</strong><div class="meta-small">{{ f.flag_id }}</div></td>
+          <td>
+            <div class="risk-num">{{ "%.1f"|format(f.risk_score) }}</div>
+            <span class="badge sev-{{ f.severity }}">{{ f.severity }}</span>
+            <div class="meta-small">Conf: {{ item.confidence_pct }}%</div>
+            <div class="conf-bar-wrap"><div class="conf-bar" style="width: {{ item.confidence_pct }}%;"></div></div>
+          </td>
+          <td>
+            <strong>Q{{ f.question_number }}</strong>
+            <div class="meta-small">Page(s): {{ item.pages_display }}</div>
+          </td>
+          <td>
+            <div><strong>{{ item.subjects_display }}</strong></div>
+            <div class="meta-small">{{ f.category.replace("_", " ") }}</div>
+            <div style="margin-top:5px;">
+              <span class="badge mode-{{ f.decision_mode }}">
+                {{ "Automated" if f.decision_mode == "automated" else "Human Review" }}
+              </span>
+              {% if f.uncertainty_status == "unsure" %}
+              <br/><span class="badge badge-unsure">UNSURE</span>
+              {% endif %}
+            </div>
+            <div class="meta-small">{{ f.checker_name }}</div>
+          </td>
+          <td>
+            <div><strong>{{ f.issue_summary }}</strong></div>
+            {% if f.evidence_text %}
+            <div class="evidence-text">{{ f.evidence_text }}</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.image_data_uri %}
+              <img
+                class="crop-thumb"
+                src="{{ item.image_data_uri }}"
+                alt="Evidence crop for Q{{ f.question_number }}"
+                onclick="openModal(this.src)"
+              />
+              <div class="crop-caption">{{ f.evidence_image_path }}</div>
+            {% elif f.evidence_image_path %}
+              <div class="meta-small"><em>Image missing on disk:</em><br/>{{ f.evidence_image_path }}</div>
+            {% else %}
+              <span class="meta-small">—</span>
+            {% endif %}
+          </td>
+          <td>{{ f.recommended_action }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <strong>No verification issues flagged for {{ source_pdf }}.</strong>
+      <p>All completeness, text quality, visual consistency, and content checks passed cleanly.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  {% if errors %}
+  <section class="panel" style="margin-top:20px;">
+    <h2>Extraction &amp; Processing Error Log ({{ errors|length }})</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Page</th>
+          <th>Stage</th>
+          <th>Reason</th>
+          <th>Raw Snippet</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for err in errors %}
+        <tr>
+          <td>{{ err.page_number or "—" }}</td>
+          <td><code>{{ err.stage }}</code></td>
+          <td>{{ err.reason }}</td>
+          <td><div class="evidence-text">{{ err.raw_snippet or "—" }}</div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <div class="footer-meta">
+    Companion structured spreadsheet: <code>report.csv</code> &bull; Extracted questions: <code>extracted.jsonl</code> &bull; Pipeline metrics: <code>run_metrics.json</code>
+  </div>
+</div>
+
+<!-- Lightbox zoom modal -->
+<div class="modal" id="imgModal" onclick="this.classList.remove('open')">
+  <img id="modalImg" src="" alt="Zoomed evidence crop" />
+</div>
+
+<script>
+  function openModal(src) {
+    document.getElementById("modalImg").src = src;
+    document.getElementById("imgModal").classList.add("open");
+  }
+  (function initFilters() {
+    const sevEl = document.getElementById("filterSeverity");
+    const catEl = document.getElementById("filterCategory");
+    const modeEl = document.getElementById("filterMode");
+    const searchEl = document.getElementById("filterSearch");
+    const countEl = document.getElementById("visibleCount");
+    const rows = Array.from(document.querySelectorAll("#flagsTable tbody tr"));
+
+    function applyFilters() {
+      const sev = sevEl.value;
+      const cat = catEl.value;
+      const mode = modeEl.value;
+      const q = searchEl.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((tr) => {
+        const ok =
+          (!sev || tr.dataset.severity === sev) &&
+          (!cat || tr.dataset.category === cat) &&
+          (!mode || tr.dataset.mode === mode) &&
+          (!q || (tr.dataset.search || "").includes(q));
+        tr.style.display = ok ? "" : "none";
+        if (ok) shown += 1;
+      });
+      if (countEl) {
+        countEl.textContent = "Showing " + shown + " of " + rows.length + " flags";
+      }
+    }
+
+    [sevEl, catEl, modeEl].forEach((el) => el && el.addEventListener("change", applyFilters));
+    if (searchEl) searchEl.addEventListener("input", applyFilters);
+  })();
+</script>
+</body>
+</html>

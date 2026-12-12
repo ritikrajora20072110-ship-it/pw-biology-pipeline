@@ -1,0 +1,43 @@
+# ==============================================================================
+# Part 1 — Extraction, Layout Detection, Cropping & Stitching
+# ==============================================================================
+pymupdf>=1.24.0
+doclayout-yolo>=0.0.2
+rapidocr-onnxruntime>=1.3.0
+pillow>=10.0.0
+google-genai>=1.0.0
+pydantic>=2.7.0
+python-dotenv>=1.0.0
+httpx>=0.27.0
+huggingface-hub>=0.24.0
+
+# Optional fallback OCR/layout engine for blurry/skewed scans (enable via --use-paddleocr-fallback):
+# paddlepaddle>=2.6.0
+# paddleocr>=2.8.0
+
+# ==============================================================================
+# Part 2 — Subject-Specific Routing & Verification Layer
+# ==============================================================================
+rapidfuzz>=3.9.0
+sentence-transformers>=3.0.0
+numpy>=1.26.4,<2.0
+biopython>=1.84
+chempy>=0.9.0
+pint>=0.24.0
+sympy>=1.13.0
+
+# Biomedical NLP (install scispacy + model wheel, e.g. en_core_sci_sm):
+# Note: scispacy may require Python <=3.12 depending on spaCy/nmslib wheels;
+# biology_checker.py falls back gracefully to built-in biomedical lexicon checks if unavailable.
+spacy>=3.7.0
+scispacy>=0.5.4; python_version < "3.13"
+
+# ==============================================================================
+# Part 3 — Reporting, Web Frontend, Evaluation & Testing
+# ==============================================================================
+jinja2>=3.1.4
+pandas>=2.2.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9
+pytest>=8.0.0
