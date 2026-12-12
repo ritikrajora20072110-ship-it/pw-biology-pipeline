@@ -227,32 +227,6 @@ python run_pipeline.py --output ./outputs --verify-only --skip-vlm-verify
 
 ---
 
-## Optional Bonus Workflows & Task C Evaluation
-
-### Bonus A — Theory Content Extraction (`bonus/extract_theory.py`)
-```bash
-python bonus/extract_theory.py --pdf "./data/<chapter>.pdf" --pages 1-4 --output "./outputs/<pdf_stem>/theory"
-```
-
-### Bonus B — Automated Typesetting & Adobe InDesign Script (`bonus/typeset_questions.py`)
-```bash
-python bonus/typeset_questions.py --input "outputs/<pdf_stem>/extracted.json" --limit 10 --output "outputs/<pdf_stem>/typeset"
-```
-Outputs `typeset_indesign.jsx`, `typeset_source.html`, and a print-ready 2-column A4 `typeset_sample_10_questions.pdf`.
-
-### Task C — CLI Evaluation Harness (`evaluate.py`)
-Populate a hand-checked ground truth JSON (`>= 40` questions across `>= 2` PDFs) and run:
-
-```bash
-python evaluate.py \
-  --ground-truth evaluation/eval_ground_truth.json \
-  --outputs ./outputs \
-  --json-out evaluation/eval_summary.json \
-  --markdown-out evaluation/eval_summary.md
-```
-
----
-
 ## Privacy, Security & External API Disclosure
 
 > **Never commit confidential PDFs (`data/`), generated artifacts (`outputs/`), or API keys (`.env`).** All three are excluded in `.gitignore`.
