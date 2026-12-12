@@ -119,9 +119,6 @@ pw-biology-pipeline/
 │       ├── report.csv              # Companion risk-ranked CSV spreadsheet
 │       ├── error_log.jsonl         # Structured log of skipped/failed items (zero silent drops)
 │       └── run_metrics.json        # Runtime, volume, token counts, and estimated USD cost
-├── bonus/
-│   ├── extract_theory.py           # Bonus A: Theory page structured extractor
-│   └── typeset_questions.py        # Bonus B: Adobe InDesign ExtendScript (.jsx) + A4 PDF typesetter
 ├── evaluation/
 │   └── evaluation_note_template.md # Task C 2-page evaluation summary template
 ├── src/
